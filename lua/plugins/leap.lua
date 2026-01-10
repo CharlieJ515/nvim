@@ -1,12 +1,12 @@
 return {
-  "ggandor/leap.nvim",
-  opts = {
-    -- safe_labels = {}
+  "folke/flash.nvim",
+  event = "VeryLazy",
+  opts = {},
+  keys = {
+    { "s",     mode = { "n", "x", "o" }, function() require("flash").jump() end,              desc = "Flash" },
+    { "S",     mode = { "n", "x", "o" }, function() require("flash").treesitter() end,        desc = "Flash Treesitter" },
+    { "r",     mode = "o",               function() require("flash").remote() end,            desc = "Remote Flash" },
+    { "R",     mode = { "o", "x" },      function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
+    { "<c-s>", mode = { "c" },           function() require("flash").toggle() end,            desc = "Toggle Flash Search" },
   },
-  config = function(_, opts)
-    leap = require("leap")
-    leap.set_default_mappings()
-    leap.opts.safe_labels = {}
-    leap.setup(opts)
-  end
 }
