@@ -29,6 +29,24 @@ vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { silent = true })
 
 return {
   {
+    'nvim-treesitter/nvim-treesitter',
+    lazy = false,
+    build = ':TSUpdate',
+    opts = {
+      ensure_installed = {
+        "c", "lua", "vim", "vimdoc", "query",
+        "cuda", "cpp", "cmake",
+        "python",
+        "yaml", "nginx", "dockerfile"
+      },
+    },
+    config = function(_, opts)
+      if opts.ensure_installed and #opts.ensure_installed > 0 then
+
+      end
+    end
+  },
+  {
     "williamboman/mason.nvim",
     opts = {},
   },
