@@ -50,6 +50,4 @@ vim.opt.smartcase = true
 -- vim.opt.textwidth = 100
 -- vim.opt.colorcolumn = "100"
 
-require("config.keymaps")
-require("config.lazy")
-require("config.indent")
+require("config")
