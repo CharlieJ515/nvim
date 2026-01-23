@@ -29,7 +29,7 @@ return {
           ["<C-f>"] = cmp.mapping.scroll_docs(4),
           ["<C-Space>"] = cmp.mapping.complete(),
           ["<C-e>"] = cmp.mapping.abort(),
-          ["<CR>"] = cmp.mapping.confirm({ select = true }), -- Accept currently selected item.
+          ["<CR>"] = cmp.mapping.confirm({ select = true }),
           ['<Tab>'] = cmp.mapping.select_next_item(),
           ['<S-Tab>'] = cmp.mapping.select_prev_item(),
         }),
@@ -80,55 +80,16 @@ return {
       -- Use cmdline & path source for ':'
       cmp.setup.cmdline(":", {
         mapping = cmp.mapping.preset.cmdline(),
-        sources = cmp.config.sources(
-          {
-            { name = "path" },
-          },
-          {
-            { name = "cmdline" },
-          }
-        ),
+        sources = cmp.config.sources({ { name = "path" } }, { { name = "cmdline" } }),
         matching = { disallow_symbol_nonprefix_matching = false },
       })
     end,
   },
 
-  {
-    "hrsh7th/cmp-nvim-lsp",
-    dependencies = {
-      "mason-org/mason-lspconfig.nvim",
-      "neovim/nvim-lspconfig",
-    },
-    config = function(_, _)
-      local caps = require("cmp_nvim_lsp").default_capabilities()
-      -- defaults for all servers
-      vim.lsp.config("*", { capabilities = caps })
-
-      -- manual overrides (merged on top of defaults)
-      local manual = {
-        lua_ls = {
-          settings = {
-            Lua = {
-              completion = { callSnippet = "Both" }, -- show plain + snippet
-              diagnostics = { globals = { "vim" } },
-              workspace = { checkThirdParty = false },
-            },
-          },
-        },
-      }
-
-      local servers = require("mason-lspconfig").get_installed_servers()
-      for _, name in ipairs(servers) do
-        vim.lsp.config(name, manual[name] or {})
-        vim.lsp.enable(name)
-      end
-    end,
-  },
-
+  { "hrsh7th/cmp-nvim-lsp" },
   { "hrsh7th/cmp-buffer" },
   { "hrsh7th/cmp-path" },
   { "hrsh7th/cmp-cmdline" },
-
   {
     "L3MON4D3/LuaSnip",
     build = "make install_jsregexp"

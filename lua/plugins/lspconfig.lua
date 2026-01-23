@@ -1,16 +1,3 @@
-vim.api.nvim_create_autocmd("BufWritePre", {
-  group = vim.api.nvim_create_augroup("LspFormatOnSave", { clear = true }),
-  callback = function(args)
-    -- only format if some client supports it
-    for _, c in ipairs(vim.lsp.get_clients({ bufnr = args.buf })) do
-      if c.supports_method("textDocument/formatting") then
-        vim.lsp.buf.format({ bufnr = args.buf, timeout_ms = 2000 })
-        return
-      end
-    end
-  end,
-})
-
 vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
   pattern = {
     "docker-compose*.yml",
@@ -41,11 +28,47 @@ return {
       },
     },
     config = function(_, opts)
-      if opts.ensure_installed and #opts.ensure_installed > 0 then
+      local ts = require('nvim-treesitter')
+      ts.setup(opts)
 
+      local installed = ts.get_installed()
+      for _, lang in ipairs(opts.ensure_installed) do
+        if not vim.tbl_contains(installed, lang) then
+          ts.install(lang)
+        end
       end
+
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = opts.ensure_installed,
+        callback = function()
+          -- syntax highlighting, provided by Neovim
+          vim.treesitter.start()
+          -- folds, provided by Neovim
+          vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+          vim.wo.foldmethod = 'expr'
+          -- indentation, provided by nvim-treesitter
+          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end,
+      })
     end
   },
+
+  {
+    'stevearc/conform.nvim',
+    event = { "BufWritePre" },
+    cmd = { "ConformInfo" },
+    opts = {
+      notify_on_error = false,
+      format_on_save = {
+        timeout_ms = 500,
+        lsp_fallback = true,
+      },
+      formatters_by_ft = {
+        python = { "isort", "black" },
+      },
+    },
+  },
+
   {
     "williamboman/mason.nvim",
     opts = {},
@@ -53,8 +76,34 @@ return {
 
   {
     "williamboman/mason-lspconfig.nvim",
-    dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig" },
-    opts = {},
+    dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig", "hrsh7th/cmp-nvim-lsp" },
+    opts = function()
+      local capabilities = require('cmp_nvim_lsp').default_capabilities()
+
+      return {
+        handlers = {
+          function(server_name)
+            vim.lsp.config(server_name, {
+              capabilities = capabilities,
+            })
+            vim.lsp.enable(server_name)
+          end,
+        }
+      }
+    end,
+    config = function(_, opts)
+      require("mason-lspconfig").setup(opts)
+
+      local capabilities = require('cmp_nvim_lsp').default_capabilities()
+      vim.lsp.config("lua_ls", {
+        capabilities = capabilities,
+        settings = {
+          Lua = {
+            diagnostics = { globals = { "vim" } },
+          },
+        },
+      })
+    end
   },
 
   {
@@ -65,6 +114,8 @@ return {
         "lua-language-server",
         "rust-analyzer",
         "pyright",
+        "black",
+        "isort",
         "nginx-config-formatter",
         "nginx-language-server",
         "docker-compose-language-service",
