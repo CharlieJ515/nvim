@@ -1,33 +1,34 @@
 return {
   {
-    'nvim-mini/mini.pairs',
-    version = false,
-    config = function()
-      require("mini.pairs").setup({
-        -- Internal mappings for pairs
-        mappings = {
-          -- For C++/CUDA: Add angle brackets for templates/includes
-          ['<'] = { action = 'open', pair = '<>', neigh_pattern = '[^%a\\\\].' },
-          ['>'] = { action = 'close', pair = '<>', neigh_pattern = '[^%a\\\\].' },
-        },
-      })
-    end,
-  },
-  {
-    'nvim-mini/mini.surround',
-    version = false,
+    'windwp/nvim-autopairs',
+    event = "InsertEnter",
+    dependencies = { "hrsh7th/nvim-cmp" },
     opts = {
-      mappings = {
-        add = "<Leader>sa",
-        delete = "<Leader>sd",
-        replace = "<Leader>sr",
-        find = "",
-        find_left = "",
-        highlight = "",
-        update_n_lines = "",
-        suffix_last = "",
-        suffix_next = "",
+      check_ts = true,
+      ts_config = {
+        lua = { "string", "source", "comment" },
+        python = { "string", "string_content", "comment" },
+        c = { "string_literal", "comment" },
       },
+      ignored_next_char = "[%w%.]",
+      enable_check_bracket_line = false,
     },
+    config = function(_, opts)
+      local npairs = require("nvim-autopairs")
+      npairs.setup(opts)
+
+      -- cmp
+      local cmp_autopairs = require("nvim-autopairs.completion.cmp")
+      local cmp = require("cmp")
+
+      cmp.event:on(
+        "confirm_done",
+        cmp_autopairs.on_confirm_done()
+      )
+
+      -- treesitter
+      local Rule = require('nvim-autopairs.rule')
+      local ts_conds = require('nvim-autopairs.ts-conds')
+    end
   },
 }
