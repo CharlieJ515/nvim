@@ -44,6 +44,9 @@ vim.keymap.set("v", "<", "<gv", { noremap = true, silent = true })
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 
+-- Change # search direction
+vim.keymap.set('n', '#', '*', { noremap = true, silent = true })
+
 -- vim.opt.wrap = true
 -- vim.opt.linebreak = true
 -- vim.opt.breakindent = true
