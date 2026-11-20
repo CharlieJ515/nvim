@@ -51,16 +51,35 @@ return {
 
   {
     'stevearc/conform.nvim',
-    event = { "BufWritePre" },
     cmd = { "ConformInfo" },
+    keys = {
+      {
+        "<leader>f",
+        function() require("conform").format({ lsp_format = "fallback" }) end,
+        mode = { "n", "v" },
+        desc = "Format buffer or selection",
+      },
+    },
     opts = {
       notify_on_error = false,
-      format_on_save = {
-        timeout_ms = 500,
-        lsp_fallback = true,
-      },
       formatters_by_ft = {
         python = { "isort", "black" },
+        c = { "clang-format" },
+      },
+      formatters = {
+        ["clang-format"] = {
+          -- linux kernel style unless the project has its own .clang-format
+          prepend_args = function(_, ctx)
+            if vim.fs.find({ ".clang-format", "_clang-format" }, { path = ctx.dirname, upward = true })[1] then
+              return {}
+            end
+            return {
+              "--style={BasedOnStyle: LLVM, IndentWidth: 8, ContinuationIndentWidth: 8, UseTab: Always, TabWidth: 8, "
+              .. "BreakBeforeBraces: Linux, AllowShortIfStatementsOnASingleLine: false, AllowShortLoopsOnASingleLine: false, "
+              .. "AllowShortFunctionsOnASingleLine: None, IndentCaseLabels: false, ColumnLimit: 80}",
+            }
+          end,
+        },
       },
     },
   },
@@ -73,32 +92,31 @@ return {
   {
     "williamboman/mason-lspconfig.nvim",
     dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig", "hrsh7th/cmp-nvim-lsp" },
-    opts = function()
-      local capabilities = require('cmp_nvim_lsp').default_capabilities()
-
-      return {
-        handlers = {
-          function(server_name)
-            vim.lsp.config(server_name, {
-              capabilities = capabilities,
-            })
-            vim.lsp.enable(server_name)
-          end,
-        }
-      }
-    end,
+    opts = {},
     config = function(_, opts)
-      require("mason-lspconfig").setup(opts)
+      vim.lsp.config("*", {
+        capabilities = require('cmp_nvim_lsp').default_capabilities(),
+      })
 
-      local capabilities = require('cmp_nvim_lsp').default_capabilities()
       vim.lsp.config("lua_ls", {
-        capabilities = capabilities,
         settings = {
           Lua = {
             diagnostics = { globals = { "vim" } },
           },
         },
       })
+
+      vim.lsp.config("clangd", {
+        cmd = {
+          "clangd",
+          "--background-index",
+          "--clang-tidy",
+          "--header-insertion=never",
+          "--completion-style=detailed",
+        },
+      })
+
+      require("mason-lspconfig").setup(opts)
     end
   },
 

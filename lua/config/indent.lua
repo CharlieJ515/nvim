@@ -13,7 +13,7 @@ local ft_indent = {
 
   python     = { shiftwidth = 4, tabstop = 4, expandtab = true },
   rust       = { shiftwidth = 4, tabstop = 4, expandtab = true },
-  c          = { shiftwidth = 4, tabstop = 4, expandtab = true },
+  c          = { shiftwidth = 8, tabstop = 8, expandtab = false },
   cpp        = { shiftwidth = 4, tabstop = 4, expandtab = true },
   cuda       = { shiftwidth = 4, tabstop = 4, expandtab = true },
 
